@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Brickify Studio - Lego Mosaic Creator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito+Sans:wght@400;500;600;700;800&family=Titan+One&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+    <link rel="stylesheet" href="./src/styles/main.css">
+</head>
+<body class="text-neutral-900 min-h-screen flex flex-col overflow-x-hidden">
+    <div id="legoBackdrop" class="lego-backdrop" aria-hidden="true"></div>
+
+    <header class="studio-header sticky top-0 z-40 px-5 md:px-6 py-4 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <div class="brand-mark p-2 rounded-2xl flex items-center justify-center">
+                <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                    <rect x="2" y="6" width="20" height="12" rx="2" fill="currentColor" stroke="#000" stroke-width="1"></rect>
+                    <circle cx="6" cy="12" r="2.5" fill="#FFF" stroke="#000" stroke-width="0.5"></circle>
+                    <circle cx="12" cy="12" r="2.5" fill="#FFF" stroke="#000" stroke-width="0.5"></circle>
+                    <circle cx="18" cy="12" r="2.5" fill="#FFF" stroke="#000" stroke-width="0.5"></circle>
+                </svg>
+            </div>
+            <div>
+                <h1 class="site-title text-xl tracking-tight text-black flex items-center gap-2">
+                    BRICKIFY <span class="brand-pill px-2 py-1 rounded-full text-[11px] tracking-[0.25em] text-black">STUDIO</span>
+                </h1>
+                <p class="text-[10px] text-neutral-500 font-bold uppercase tracking-[0.22em]">Image-to-Lego adaptive planner</p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-3">
+            <span id="statusBadge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800">
+                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
+                ACTIVE
+            </span>
+            <button id="quickHelpBtn" class="icon-button p-2 text-neutral-600 hover:text-black rounded-full transition-colors" title="Quick help instructions">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col gap-6">
+        <section id="uploadHero" class="hidden hero-card text-center max-w-2xl mx-auto w-full my-6 md:my-10 flex flex-col gap-7" aria-hidden="true">
+            <div class="w-16 h-16 rounded-2xl bg-[var(--accent-soft)] flex items-center justify-center text-black mx-auto stud-highlight">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+            </div>
+            <div>
+                <p class="eyebrow">Build from a photo</p>
+                <h2 class="section-title text-3xl text-black">Upload Your Photo</h2>
+                <p class="text-sm text-neutral-600 mt-3 max-w-lg mx-auto">Turn any image into a warmer, cleaner LEGO mosaic plan with focused controls, better hierarchy, and the build preview front and center.</p>
+            </div>
+
+            <div id="dropZone" class="drop-zone p-8 md:p-10 text-center cursor-pointer transition-all duration-200 relative overflow-hidden group">
+                <input type="file" id="fileInput" class="hidden" accept="image/*">
+                <div class="flex flex-col items-center gap-2 py-2">
+                    <div class="p-3 bg-white rounded-2xl text-neutral-400 group-hover:text-[#E60012] transition-colors border border-[var(--line-soft)] shadow-sm">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                    </div>
+                    <span class="text-xs text-neutral-700 font-bold uppercase tracking-[0.22em]">Drag &amp; drop or <span class="text-[#E60012] underline decoration-solid">browse computer</span></span>
+                    <span class="text-[10px] text-neutral-500 uppercase tracking-[0.18em]">Supports PNG, JPG, WEBP</span>
+                </div>
+            </div>
+
+            <div>
+                <p class="text-[10px] text-neutral-500 mb-3 font-bold uppercase tracking-[0.24em]">Or start with a sample</p>
+                <div class="grid grid-cols-4 gap-2">
+                    <button data-sample="monalisa" class="sample-btn h-12 bg-white rounded-2xl overflow-hidden border border-[var(--line-soft)] hover:border-[#E60012] hover:bg-[var(--panel-2)] transition-all relative group">
+                        <span class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-neutral-700 select-none">Mona Lisa</span>
+                    </button>
+                    <button data-sample="sunset" class="sample-btn h-12 bg-white rounded-2xl overflow-hidden border border-[var(--line-soft)] hover:border-[#E60012] hover:bg-[var(--panel-2)] transition-all relative group">
+                        <span class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-neutral-700 select-none">Sunset</span>
+                    </button>
+                    <button data-sample="flower" class="sample-btn h-12 bg-white rounded-2xl overflow-hidden border border-[var(--line-soft)] hover:border-[#E60012] hover:bg-[var(--panel-2)] transition-all relative group">
+                        <span class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-neutral-700 select-none">Sunflower</span>
+                    </button>
+                    <button data-sample="astronaut" class="sample-btn h-12 bg-white rounded-2xl overflow-hidden border border-[var(--line-soft)] hover:border-[#E60012] hover:bg-[var(--panel-2)] transition-all relative group">
+                        <span class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-neutral-700 select-none">Astronaut</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <div id="studioWorkspace" class="workspace-layout animate-fade-in">
+            <section class="workspace-preview p-0 flex flex-col gap-4 relative w-full">
+                <div class="flex items-center justify-center min-h-[320px] md:min-h-[520px] max-h-[720px] relative select-none">
+                    <div id="loadingOverlay" class="absolute inset-0 bg-white/90 backdrop-blur-sm flex flex-col items-center justify-center gap-4 z-20 opacity-0 pointer-events-none transition-all duration-300">
+                        <div class="w-12 h-12 rounded-full border-4 border-[#E60012]/20 border-t-[#E60012] animate-spin"></div>
+                        <div class="text-center">
+                            <p class="text-sm font-bold text-black uppercase tracking-wider">Rebuilding LEGO studs...</p>
+                        </div>
+                    </div>
+
+                    <div id="previewEmptyState" class="preview-empty-state hero-card text-center max-w-2xl mx-auto w-full flex flex-col gap-7">
+                        <div class="w-16 h-16 rounded-2xl bg-[var(--accent-soft)] flex items-center justify-center text-black mx-auto stud-highlight">
+                            <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                        </div>
+                        <div>
+                            <p class="eyebrow">Build from a photo</p>
+                            <h2 class="section-title text-3xl text-black">Select Your Image</h2>
+                            <p class="text-sm text-neutral-600 mt-3 max-w-lg mx-auto">Upload a photo here to start the mosaic preview, then tune the build in the tabs on the right.</p>
+                        </div>
+
+                        <div id="previewDropZone" class="drop-zone p-8 md:p-10 text-center cursor-pointer transition-all duration-200 relative overflow-hidden group">
+                            <div class="flex flex-col items-center gap-2 py-2">
+                                <div class="p-3 bg-white rounded-2xl text-neutral-400 group-hover:text-[#E60012] transition-colors border border-[var(--line-soft)] shadow-sm">
+                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                                </div>
+                                <span class="text-xs text-neutral-700 font-bold uppercase tracking-[0.22em]">Drag &amp; drop or <span class="text-[#E60012] underline decoration-solid">browse computer</span></span>
+                                <span class="text-[10px] text-neutral-500 uppercase tracking-[0.18em]">Supports PNG, JPG, WEBP</span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="text-[10px] text-neutral-500 mb-3 font-bold uppercase tracking-[0.24em]">Or start with a sample</p>
+                            <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                                <button data-sample="monalisa" class="sample-btn h-12 bg-white rounded-2xl overflow-hidden border border-[var(--line-soft)] hover:border-[#E60012] hover:bg-[var(--panel-2)] transition-all relative group">
+                                    <span class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-neutral-700 select-none">Mona Lisa</span>
+                                </button>
+                                <button data-sample="sunset" class="sample-btn h-12 bg-white rounded-2xl overflow-hidden border border-[var(--line-soft)] hover:border-[#E60012] hover:bg-[var(--panel-2)] transition-all relative group">
+                                    <span class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-neutral-700 select-none">Sunset</span>
+                                </button>
+                                <button data-sample="flower" class="sample-btn h-12 bg-white rounded-2xl overflow-hidden border border-[var(--line-soft)] hover:border-[#E60012] hover:bg-[var(--panel-2)] transition-all relative group">
+                                    <span class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-neutral-700 select-none">Sunflower</span>
+                                </button>
+                                <button data-sample="astronaut" class="sample-btn h-12 bg-white rounded-2xl overflow-hidden border border-[var(--line-soft)] hover:border-[#E60012] hover:bg-[var(--panel-2)] transition-all relative group">
+                                    <span class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-neutral-700 select-none">Astronaut</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="canvasViewport" class="relative max-w-full max-h-full flex items-center justify-center cursor-ew-resize hidden">
+                        <canvas id="outputCanvas" class="max-w-full max-h-[620px] shadow-[0_18px_40px_rgba(42,38,27,0.16)] border border-[rgba(87,74,48,0.12)] transition-shadow duration-300 bg-white"></canvas>
+                        <div id="focusMaskOverlayContainer" class="absolute z-[3] select-none overflow-hidden hidden">
+                            <canvas id="focusMaskOverlayCanvas" class="absolute top-0 left-0 w-full h-full"></canvas>
+                        </div>
+                        <div id="splitOverlayContainer" class="absolute z-[2] select-none pointer-events-none overflow-hidden hidden">
+                            <canvas id="splitCanvas" class="absolute top-0 left-0 z-[2] w-full h-full opacity-100"></canvas>
+                        </div>
+                        <div id="splitDivider" class="absolute w-1 bg-[#E60012] cursor-ew-resize hidden z-10 flex items-center justify-center select-none shadow-[0_0_10px_rgba(230,0,18,0.5)]">
+                            <div class="bg-white text-black p-1.5 rounded-full border-2 border-black shadow-lg flex items-center justify-center">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 9l4-4 4 4m0 6l-4 4-4-4"></path></svg>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="previewToolbar" class="hidden flex md:justify-end">
+                    <div class="flex items-center gap-2">
+                        <button id="rerollLegosBtn" class="soft-button inline-flex items-center gap-2 px-3 py-2 text-xs font-bold bg-white rounded-2xl hover:bg-neutral-50" type="button" title="Re-run the lego algorithm for a different variant">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v6h6"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 20v-6h-6"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M20 9A8 8 0 0 0 6.34 5.34L4 10"></path>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 15a8 8 0 0 0 13.66 3.66L20 14"></path>
+                            </svg>
+                            <span>Re-roll</span>
+                        </button>
+                        <div class="view-switcher inline-flex items-center gap-1.5">
+                        <button id="viewLegoBtn" class="view-toggle toggle-active px-3 py-2 text-xs font-bold text-black transition-all">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h7v7H4zm9 0h7v7h-7zM4 13h7v7H4zm9 0h7v7h-7z"></path>
+                            </svg>
+                            <span id="viewPrimaryLabel">Original Image</span>
+                        </button>
+                        <button id="viewSplitBtn" class="view-toggle px-3 py-2 text-xs font-bold text-neutral-600 transition-all">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16M5 6h14M5 18h14"></path>
+                            </svg>
+                            <span>Compare Split</span>
+                        </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="panel-card settings-shell p-4 md:p-5 flex flex-col gap-5">
+                <div id="studioTabs" class="tab-strip justify-center" role="tablist" aria-label="Studio sections">
+                    <button type="button" class="tab-button" data-tab="image-editing" data-step="1" role="tab" aria-selected="true">
+                        <span class="tab-bubble" aria-hidden="true">1</span>
+                        <span class="tab-copy">
+                            <span class="tab-eyebrow">Step 1</span>
+                            <span class="tab-label">Image</span>
+                        </span>
+                    </button>
+                    <button type="button" class="tab-button" data-tab="lego-ifying" data-step="2" role="tab" aria-selected="false">
+                        <span class="tab-bubble" aria-hidden="true">2</span>
+                        <span class="tab-copy">
+                            <span class="tab-eyebrow">Step 2</span>
+                            <span class="tab-label">Mosaic</span>
+                        </span>
+                    </button>
+                    <button type="button" class="tab-button" data-tab="export-inventory" data-step="3" role="tab" aria-selected="false">
+                        <span class="tab-bubble" aria-hidden="true">3</span>
+                        <span class="tab-copy">
+                            <span class="tab-eyebrow">Step 3</span>
+                            <span class="tab-label">Export</span>
+                        </span>
+                    </button>
+                </div>
+
+                <div data-tab-panel="image-editing" class="tab-panel flex flex-col gap-5">
+                    <div class="grid grid-cols-1 gap-5">
+                        <div class="subpanel flex flex-col gap-4">
+                            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+                                <span class="text-xs font-bold text-neutral-700 uppercase">Image</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <button id="chooseImageBtn" class="btn-lego btn-lego-blue px-4 py-2 text-xs rounded"><span class="btn-lego-label">Choose Image</span></button>
+                                    <button id="replaceImageBtn" class="btn-lego btn-lego-blue px-4 py-2 text-xs rounded"><span class="btn-lego-label">Replace</span></button>
+                                    <button id="recropBtn" class="btn-lego btn-lego-yellow px-4 py-2 text-xs rounded"><span class="btn-lego-label">Crop</span></button>
+                                </div>
+                            </div>
+
+                            <div>
+                                <p class="text-[10px] text-neutral-500 mb-3 font-bold uppercase tracking-[0.24em]">Samples</p>
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                                    <button data-sample="monalisa" class="sample-btn h-12 bg-white rounded-2xl overflow-hidden border border-[var(--line-soft)] hover:border-[#E60012] hover:bg-[var(--panel-2)] transition-all relative group">
+                                        <span class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-neutral-700 select-none">Mona Lisa</span>
+                                    </button>
+                                    <button data-sample="sunset" class="sample-btn h-12 bg-white rounded-2xl overflow-hidden border border-[var(--line-soft)] hover:border-[#E60012] hover:bg-[var(--panel-2)] transition-all relative group">
+                                        <span class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-neutral-700 select-none">Sunset</span>
+                                    </button>
+                                    <button data-sample="flower" class="sample-btn h-12 bg-white rounded-2xl overflow-hidden border border-[var(--line-soft)] hover:border-[#E60012] hover:bg-[var(--panel-2)] transition-all relative group">
+                                        <span class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-neutral-700 select-none">Sunflower</span>
+                                    </button>
+                                    <button data-sample="astronaut" class="sample-btn h-12 bg-white rounded-2xl overflow-hidden border border-[var(--line-soft)] hover:border-[#E60012] hover:bg-[var(--panel-2)] transition-all relative group">
+                                        <span class="absolute inset-0 flex items-center justify-center text-[10px] font-bold text-neutral-700 select-none">Astronaut</span>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="subpanel flex flex-col gap-3">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-neutral-700 uppercase flex items-center gap-1.5">
+                                    <svg class="w-4 h-4 text-[#0055A5]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                    Background
+                                </span>
+                                <span id="bgStatusBadge" class="text-[10px] font-bold uppercase tracking-[0.16em] text-neutral-500">Keep</span>
+                            </div>
+                            <p id="bgHelpText" class="text-sm text-neutral-600 leading-relaxed">
+                                Keep the photo background as-is, remove it automatically, or paint the subject you want to keep colorful while the rest becomes a single background color.
+                            </p>
+                            <div id="backgroundModeGroup" class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                <button id="bgModeKeepBtn" class="soft-button background-mode-btn w-full text-xs font-bold bg-white p-3 rounded-2xl" type="button">Keep Background</button>
+                                <button id="bgModeRemoveBtn" class="soft-button background-mode-btn w-full text-xs font-bold bg-white p-3 rounded-2xl" type="button">Remove Background</button>
+                                <button id="bgModeFocusBtn" class="soft-button background-mode-btn w-full text-xs font-bold bg-white p-3 rounded-2xl" type="button">Highlight Focus</button>
+                            </div>
+                            <div id="bgRemovalControls" class="opacity-40 pointer-events-none flex flex-col gap-3 hidden">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <button id="detectBgBtn" class="soft-button w-full text-xs font-bold bg-white p-3 rounded-2xl">
+                                        Refresh Detection
+                                    </button>
+                                </div>
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="text-neutral-500 font-bold uppercase">Tolerance</span>
+                                    <span id="bgToleranceVal" class="font-bold text-black font-mono">25</span>
+                                </div>
+                                <input type="range" id="bgTolerance" min="1" max="100" value="25" class="w-full accent-[#0055A5] h-1.5 bg-neutral-200 rounded-lg appearance-none cursor-pointer">
+                                <p class="text-xs text-neutral-500">
+                                    Lower values remove only close matches to the detected background. Higher values remove more of the surrounding area.
+                                </p>
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <div class="flex items-center gap-2">
+                                        <div id="bgPreviewColor" class="w-8 h-8 rounded border-2 border-black shadow-inner"></div>
+                                        <span class="text-[10px] text-neutral-500 font-bold uppercase">Detected Background</span>
+                                    </div>
+                                    <label class="flex items-center justify-between gap-3 bg-white px-3 py-2">
+                                        <span class="text-[10px] text-neutral-500 font-bold uppercase">Replacement Fill</span>
+                                        <input type="color" id="bgReplacementColor" value="#ffffff" class="h-9 w-14 rounded border-0 bg-transparent cursor-pointer">
+                                    </label>
+                                </div>
+                            </div>
+                            <div id="focusMaskControls" class="opacity-40 pointer-events-none flex flex-col gap-3 hidden">
+                                <div class="grid grid-cols-2 gap-2">
+                                    <button id="focusPaintBtn" class="soft-button w-full text-xs font-bold bg-white p-3 rounded-2xl" type="button">Paint Focus</button>
+                                    <button id="focusEraseBtn" class="soft-button w-full text-xs font-bold bg-white p-3 rounded-2xl" type="button">Erase</button>
+                                </div>
+                                <div class="flex justify-between items-center text-xs">
+                                    <span class="text-neutral-500 font-bold uppercase">Brush Size</span>
+                                    <span id="focusBrushSizeVal" class="font-bold text-black font-mono">32 px</span>
+                                </div>
+                                <input type="range" id="focusBrushSize" min="8" max="160" value="32" class="w-full accent-[#E60012] h-1.5 bg-neutral-200 rounded-lg appearance-none cursor-pointer">
+                                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                    <label class="flex items-center justify-between gap-3 bg-white px-3 py-2 rounded-2xl border border-[var(--line-soft)]">
+                                        <span class="text-[10px] text-neutral-500 font-bold uppercase">Overlay Highlight</span>
+                                        <input type="color" id="focusOverlayColor" value="#ffe169" class="h-9 w-14 rounded border-0 bg-transparent cursor-pointer">
+                                    </label>
+                                    <label class="flex items-center justify-between gap-3 bg-white px-3 py-2 rounded-2xl border border-[var(--line-soft)]">
+                                        <span class="text-[10px] text-neutral-500 font-bold uppercase">Background Fill</span>
+                                        <input type="color" id="focusBackgroundColor" value="#ffffff" class="h-9 w-14 rounded border-0 bg-transparent cursor-pointer">
+                                    </label>
+                                </div>
+                                <button id="clearFocusMaskBtn" class="soft-button w-full text-xs font-bold bg-white p-3 rounded-2xl" type="button">
+                                    Clear Highlight Mask
+                                </button>
+                                <p class="text-xs text-neutral-500">
+                                    Paint directly on the preview image. Highlighted areas stay detailed and colorful; everything else is flattened to the background fill before brickifying.
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-tab-panel="lego-ifying" class="tab-panel hidden flex flex-col gap-5">
+                    <div class="grid grid-cols-1 gap-5">
+                        <div class="subpanel flex flex-col gap-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-neutral-700 uppercase">Size</span>
+                                <span id="resolutionInfo" class="bg-[var(--accent-soft)] px-2.5 py-1 rounded-full text-xs font-bold font-mono border border-[rgba(87,74,48,0.14)]">40 x 40</span>
+                            </div>
+
+                            <div>
+                                <div class="flex justify-between text-xs mb-1">
+                                    <span class="text-neutral-600 font-medium">Width</span>
+                                    <span id="studWidthVal" class="font-bold text-black font-mono">40 studs</span>
+                                </div>
+                                <input type="range" id="studWidth" min="16" max="120" value="48" class="w-full accent-[#E60012] h-2 bg-neutral-200 rounded-lg appearance-none cursor-pointer">
+                                <div class="flex justify-between text-[9px] text-neutral-400 font-bold mt-1">
+                                    <span>16 (Classic)</span>
+                                    <span>120 (Max Portrait)</span>
+                                </div>
+                            </div>
+
+                            <details class="settings-disclosure">
+                                <summary>
+                                    <span>Size details</span>
+                                    <span class="settings-disclosure-hint">Height, lock, crop ratio</span>
+                                </summary>
+                                <div class="settings-disclosure-body flex flex-col gap-3">
+                                    <div class="flex items-center justify-between py-2 border-b border-[var(--line-soft)]">
+                                        <span class="text-xs text-neutral-700 font-semibold flex items-center gap-1.5">
+                                            <svg class="w-4 h-4 text-neutral-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"></path></svg>
+                                            Lock Aspect Ratio
+                                        </span>
+                                        <label class="relative inline-flex items-center cursor-pointer">
+                                            <input type="checkbox" id="lockAspect" checked class="sr-only peer">
+                                            <div class="w-9 h-5 bg-neutral-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-neutral-400 after:border-neutral-400 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#00AA47] peer-checked:after:bg-white"></div>
+                                        </label>
+                                    </div>
+
+                                    <div id="heightSliderWrapper" class="opacity-50 transition-opacity">
+                                        <div class="flex justify-between text-xs mb-1">
+                                            <span class="text-neutral-600 font-medium">Height</span>
+                                            <span id="studHeightVal" class="font-bold text-black font-mono">40 studs</span>
+                                        </div>
+                                        <input type="range" id="studHeight" min="16" max="120" value="40" disabled class="w-full accent-[#E60012] h-2 bg-neutral-200 rounded-lg appearance-none cursor-pointer">
+                                        <p class="text-[10px] font-medium text-neutral-500 mt-2">Unlock this if you want to override the crop ratio and build a custom grid height.</p>
+                                    </div>
+                                </div>
+                            </details>
+
+                            <div class="flex flex-col gap-3 pt-3 border-t border-[var(--line-soft)]">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-neutral-700 uppercase">Colors</span>
+                                    <span id="colorCountBadge" class="bg-[var(--panel-2)] text-black px-2.5 py-1 rounded-full text-xs font-mono font-bold border border-[var(--line-soft)]">20 Colors</span>
+                                </div>
+
+                                <div>
+                                    <div class="flex justify-between text-xs mb-1">
+                                        <span class="text-neutral-600 font-medium">Max colors</span>
+                                        <span id="targetColorsVal" class="font-bold text-black font-mono">20 max colors</span>
+                                    </div>
+                                    <input type="range" id="targetColors" min="2" max="40" value="20" class="w-full accent-[#E60012] h-2 bg-neutral-200 rounded-lg appearance-none cursor-pointer">
+                                    <div class="flex justify-between text-[9px] text-neutral-400 font-bold mt-1">
+                                        <span>2 (Minimalist)</span>
+                                        <span>40 (Max Photorealistic)</span>
+                                    </div>
+                                </div>
+
+                                <details class="settings-disclosure">
+                                    <summary>
+                                        <span>Color tuning</span>
+                                        <span class="settings-disclosure-hint">Contrast and saturation</span>
+                                    </summary>
+                                    <div class="settings-disclosure-body grid grid-cols-2 gap-4">
+                                        <div>
+                                            <span class="text-[10px] text-neutral-500 font-bold uppercase block mb-1">Contrast</span>
+                                            <input type="range" id="contrast" min="0.8" max="1.8" step="0.05" value="1.15" class="w-full accent-neutral-600 h-1.5 bg-neutral-200 rounded-lg appearance-none cursor-pointer">
+                                        </div>
+                                        <div>
+                                            <span class="text-[10px] text-neutral-500 font-bold uppercase block mb-1">Saturation</span>
+                                            <input type="range" id="saturation" min="0.8" max="1.8" step="0.05" value="1.25" class="w-full accent-neutral-600 h-1.5 bg-neutral-200 rounded-lg appearance-none cursor-pointer">
+                                        </div>
+                                    </div>
+                                </details>
+                            </div>
+                        </div>
+
+                        <div class="subpanel flex flex-col gap-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-xs font-bold text-neutral-700 uppercase">Plate sizes</span>
+                                <span class="text-[10px] font-bold text-neutral-500 uppercase tracking-[0.18em]">Speed vs detail</span>
+                            </div>
+                            <div class="grid grid-cols-1 gap-2">
+                                <div class="grid grid-cols-1 gap-1">
+                                    <label for="basePlateSelector" class="text-[10px] text-neutral-500 font-bold uppercase">Base block</label>
+                                    <select id="basePlateSelector" class="soft-input bg-white text-black text-xs font-semibold rounded-2xl p-3 focus:border-[#E60012] outline-none w-full">
+                                        <option value="1x1" selected>1x1 Minimum</option>
+                                        <option value="2x2">2x2 Minimum</option>
+                                    </select>
+                                </div>
+                                <select id="platePresetSelector" class="soft-input bg-white text-black text-xs font-semibold rounded-2xl p-3 focus:border-[#E60012] outline-none w-full">
+                                    <option value="1x1">1x1 Plates Only (Classic Mosaic)</option>
+                                    <option value="classic" selected>Classic Mix (1x1 &amp; 2x2 Plates)</option>
+                                    <option value="standard">Standard Variety (Up to 2x4 Plates)</option>
+                                    <option value="max">Maximum Variety (Up to 4x4 Large Plates)</option>
+                                    <option value="custom">Custom Selector Grid...</option>
+                                </select>
+                            </div>
+
+                            <details id="plateDetails" class="settings-disclosure">
+                                <summary>
+                                    <span>Plate selector</span>
+                                    <span class="settings-disclosure-hint">Fine-tune allowed sizes</span>
+                                </summary>
+                                <div class="settings-disclosure-body">
+                                    <div id="customSizesPanel" class="hidden grid grid-cols-2 md:grid-cols-3 gap-3">
+                                        <label class="cursor-pointer"><input type="checkbox" data-plate="1x1" checked class="sr-only peer size-chk"><div class="choice-card plate-choice-card p-2.5 bg-white rounded-2xl flex flex-col items-center justify-center gap-2 text-center h-full"><div class="plate-visual" style="--plate-cols: 1; --plate-rows: 1;"><span></span></div><span class="text-[10px] font-bold text-neutral-700 uppercase">1x1</span></div></label>
+                                        <label class="cursor-pointer"><input type="checkbox" data-plate="1x2" checked class="sr-only peer size-chk"><div class="choice-card plate-choice-card p-2.5 bg-white rounded-2xl flex flex-col items-center justify-center gap-2 text-center h-full"><div class="plate-visual" style="--plate-cols: 2; --plate-rows: 1;"><span></span></div><span class="text-[10px] font-bold text-neutral-700 uppercase">1x2</span></div></label>
+                                        <label class="cursor-pointer"><input type="checkbox" data-plate="1x3" class="sr-only peer size-chk"><div class="choice-card plate-choice-card p-2.5 bg-white rounded-2xl flex flex-col items-center justify-center gap-2 text-center h-full"><div class="plate-visual" style="--plate-cols: 3; --plate-rows: 1;"><span></span></div><span class="text-[10px] font-bold text-neutral-700 uppercase">1x3</span></div></label>
+                                        <label class="cursor-pointer"><input type="checkbox" data-plate="1x4" class="sr-only peer size-chk"><div class="choice-card plate-choice-card p-2.5 bg-white rounded-2xl flex flex-col items-center justify-center gap-2 text-center h-full"><div class="plate-visual" style="--plate-cols: 4; --plate-rows: 1;"><span></span></div><span class="text-[10px] font-bold text-neutral-700 uppercase">1x4</span></div></label>
+                                        <label class="cursor-pointer"><input type="checkbox" data-plate="1x6" class="sr-only peer size-chk"><div class="choice-card plate-choice-card p-2.5 bg-white rounded-2xl flex flex-col items-center justify-center gap-2 text-center h-full"><div class="plate-visual" style="--plate-cols: 6; --plate-rows: 1;"><span></span></div><span class="text-[10px] font-bold text-neutral-700 uppercase">1x6</span></div></label>
+                                        <label class="cursor-pointer"><input type="checkbox" data-plate="1x8" class="sr-only peer size-chk"><div class="choice-card plate-choice-card p-2.5 bg-white rounded-2xl flex flex-col items-center justify-center gap-2 text-center h-full"><div class="plate-visual" style="--plate-cols: 8; --plate-rows: 1;"><span></span></div><span class="text-[10px] font-bold text-neutral-700 uppercase">1x8</span></div></label>
+                                        <label class="cursor-pointer"><input type="checkbox" data-plate="2x2" checked class="sr-only peer size-chk"><div class="choice-card plate-choice-card p-2.5 bg-white rounded-2xl flex flex-col items-center justify-center gap-2 text-center h-full"><div class="plate-visual" style="--plate-cols: 2; --plate-rows: 2;"><span></span></div><span class="text-[10px] font-bold text-neutral-700 uppercase">2x2</span></div></label>
+                                        <label class="cursor-pointer"><input type="checkbox" data-plate="2x3" class="sr-only peer size-chk"><div class="choice-card plate-choice-card p-2.5 bg-white rounded-2xl flex flex-col items-center justify-center gap-2 text-center h-full"><div class="plate-visual" style="--plate-cols: 3; --plate-rows: 2;"><span></span></div><span class="text-[10px] font-bold text-neutral-700 uppercase">2x3</span></div></label>
+                                        <label class="cursor-pointer"><input type="checkbox" data-plate="2x4" class="sr-only peer size-chk"><div class="choice-card plate-choice-card p-2.5 bg-white rounded-2xl flex flex-col items-center justify-center gap-2 text-center h-full"><div class="plate-visual" style="--plate-cols: 4; --plate-rows: 2;"><span></span></div><span class="text-[10px] font-bold text-neutral-700 uppercase">2x4</span></div></label>
+                                        <label class="cursor-pointer"><input type="checkbox" data-plate="2x6" class="sr-only peer size-chk"><div class="choice-card plate-choice-card p-2.5 bg-white rounded-2xl flex flex-col items-center justify-center gap-2 text-center h-full"><div class="plate-visual" style="--plate-cols: 6; --plate-rows: 2;"><span></span></div><span class="text-[10px] font-bold text-neutral-700 uppercase">2x6</span></div></label>
+                                        <label class="cursor-pointer"><input type="checkbox" data-plate="2x8" class="sr-only peer size-chk"><div class="choice-card plate-choice-card p-2.5 bg-white rounded-2xl flex flex-col items-center justify-center gap-2 text-center h-full"><div class="plate-visual" style="--plate-cols: 8; --plate-rows: 2;"><span></span></div><span class="text-[10px] font-bold text-neutral-700 uppercase">2x8</span></div></label>
+                                        <label class="cursor-pointer"><input type="checkbox" data-plate="4x4" class="sr-only peer size-chk"><div class="choice-card plate-choice-card p-2.5 bg-white rounded-2xl flex flex-col items-center justify-center gap-2 text-center h-full"><div class="plate-visual" style="--plate-cols: 4; --plate-rows: 4;"><span></span></div><span class="text-[10px] font-bold text-neutral-700 uppercase">4x4</span></div></label>
+                                    </div>
+                                </div>
+                            </details>
+
+                            <div class="flex flex-col gap-3 pt-2">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-neutral-700 uppercase flex items-center gap-1.5">
+                                        <span class="flex h-2.5 w-2.5 relative">
+                                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#E60012] opacity-75"></span>
+                                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#E60012]"></span>
+                                        </span>
+                                        Smart detail
+                                    </span>
+                                    <label class="relative inline-flex items-center cursor-pointer">
+                                        <input type="checkbox" id="saliencyToggle" checked class="sr-only peer">
+                                        <div class="w-9 h-5 bg-neutral-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-neutral-400 after:border-neutral-400 after:border after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-[#00AA47] peer-checked:after:bg-white"></div>
+                                    </label>
+                                </div>
+
+                                <details class="settings-disclosure">
+                                    <summary>
+                                        <span>Smart detail controls</span>
+                                        <span class="settings-disclosure-hint">Sensitivity and debug map</span>
+                                    </summary>
+                                    <div id="saliencyControls" class="settings-disclosure-body flex flex-col gap-2 mt-1">
+                                        <div class="flex justify-between text-xs">
+                                            <span class="text-neutral-500 font-bold uppercase">Sensitivity</span>
+                                            <span id="saliencyThresholdVal" class="font-bold text-black font-mono">0.35</span>
+                                        </div>
+                                        <input type="range" id="saliencyThreshold" min="0.10" max="0.75" step="0.05" value="0.35" class="w-full accent-[#E60012] h-1.5 bg-neutral-200 rounded-lg appearance-none cursor-pointer">
+                                        <div class="flex justify-between items-center mt-1 gap-3">
+                                            <span class="text-[10px] text-neutral-500 font-bold uppercase">Debug view</span>
+                                            <button id="debugSaliencyBtn" class="soft-button px-2.5 py-1.5 bg-white hover:bg-neutral-100 text-neutral-700 text-[10px] font-bold rounded-full transition-colors">Visualize Map: OFF</button>
+                                        </div>
+                                    </div>
+                                </details>
+                            </div>
+
+                            <div class="flex flex-col gap-3 pt-3 border-t border-[var(--line-soft)]">
+                                <span class="text-xs font-bold text-neutral-700 uppercase">Stud style</span>
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+                                    <label class="cursor-pointer"><input type="radio" name="studStyle" value="classic" checked class="sr-only peer"><div class="choice-card p-2.5 bg-white rounded-2xl flex flex-col items-center gap-1.5 hover:bg-neutral-50 peer-checked:bg-[#FDF000]/10 peer-checked:border-[#E60012] transition-all text-center h-full"><div class="w-5 h-5 rounded bg-neutral-200 border border-neutral-400 shadow flex items-center justify-center"><span class="w-3.5 h-3.5 rounded-full bg-neutral-100 border border-neutral-300"></span></div><span class="text-[9px] font-bold text-neutral-700 uppercase">Classic 3D</span></div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="studStyle" value="shiny" class="sr-only peer"><div class="choice-card p-2.5 bg-white rounded-2xl flex flex-col items-center gap-1.5 hover:bg-neutral-50 peer-checked:bg-[#FDF000]/10 peer-checked:border-[#E60012] transition-all text-center h-full"><div class="w-5 h-5 rounded bg-neutral-200 border border-neutral-400 shadow flex items-center justify-center relative"><span class="w-3.5 h-3.5 rounded-full bg-white border border-neutral-300"></span><span class="absolute w-1 h-1 bg-white rounded-full top-1 left-1"></span></div><span class="text-[9px] font-bold text-neutral-700 uppercase">Glossy Shine</span></div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="studStyle" value="technic" class="sr-only peer"><div class="choice-card p-2.5 bg-white rounded-2xl flex flex-col items-center gap-1.5 hover:bg-neutral-50 peer-checked:bg-[#FDF000]/10 peer-checked:border-[#E60012] transition-all text-center h-full"><div class="w-5 h-5 rounded bg-neutral-200 border border-black shadow flex items-center justify-center"><span class="w-2.5 h-2.5 rounded-full border border-black bg-neutral-800"></span></div><span class="text-[9px] font-bold text-neutral-700 uppercase">Technic</span></div></label>
+                                    <label class="cursor-pointer"><input type="radio" name="studStyle" value="flat" class="sr-only peer"><div class="choice-card p-2.5 bg-white rounded-2xl flex flex-col items-center gap-1.5 hover:bg-neutral-50 peer-checked:bg-[#FDF000]/10 peer-checked:border-[#E60012] transition-all text-center h-full"><div class="w-5 h-5 rounded bg-neutral-200 border border-neutral-400 shadow"></div><span class="text-[9px] font-bold text-neutral-700 uppercase">Flat</span></div></label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div data-tab-panel="export-inventory" class="tab-panel tab-panel-export hidden">
+                    <div class="export-layout grid grid-cols-1 gap-5">
+                        <div class="subpanel flex flex-col gap-4">
+                            <span class="text-xs font-bold text-neutral-700 uppercase">Export</span>
+                            <div class="export-actions grid grid-cols-3 gap-2">
+                                <button id="downloadPngBtn" class="btn-lego btn-lego-green px-3 py-2 text-[11px] rounded"><span class="btn-lego-label">PNG</span></button>
+                                <button id="exportCsvBtn" class="btn-lego btn-lego-blue px-3 py-2 text-[11px] rounded"><span class="btn-lego-label">CSV</span></button>
+                                <button id="printInstructionsBtn" class="btn-lego btn-lego-red px-3 py-2 text-[11px] rounded"><span class="btn-lego-label">Blueprint</span></button>
+                            </div>
+
+                            <div class="p-4 text-center">
+                                <span class="text-[10px] text-neutral-500 uppercase font-bold tracking-wider block mb-1">Physical sizing estimates</span>
+                                <p id="inchMetricInfo" class="text-xs text-black font-bold font-mono">0" x 0" (approx 0cm x 0cm)</p>
+                            </div>
+
+                            <div class="p-4 flex flex-col gap-2.5">
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-neutral-500 font-bold uppercase">Total plates:</span>
+                                    <span id="summaryTotalPieces" class="font-bold text-black font-mono">0</span>
+                                </div>
+                                <div class="flex justify-between text-xs">
+                                    <span class="text-neutral-500 font-bold uppercase">Adaptive blocks:</span>
+                                    <span id="summaryColors" class="font-bold text-black font-mono">0</span>
+                                </div>
+                                <div class="flex justify-between text-xs border-t-2 border-neutral-200 pt-2">
+                                    <span class="text-neutral-700 font-bold uppercase">Lego Weight:</span>
+                                    <span id="summaryWeight" class="font-bold text-[#E60012] font-mono">0g</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="subpanel flex flex-col gap-4 min-h-[320px]">
+                            <div class="flex items-center justify-between">
+                                <h3 class="text-md font-bold uppercase text-black flex items-center gap-2">
+                                    <svg class="w-5 h-5 text-[#0055A5]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"></path></svg>
+                                    Lego Brick Inventory
+                                </h3>
+                            </div>
+                            <div class="flex-1 flex flex-col gap-2 min-h-[220px] max-h-[420px] overflow-y-auto pr-1" id="inventoryContainer"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <div id="cropModal" class="fixed inset-0 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="modal-card max-w-2xl w-full overflow-hidden flex flex-col">
+            <div class="p-5 bg-[var(--panel-2)] border-b border-[var(--line-soft)] flex justify-between items-center">
+                <h3 class="text-md font-bold text-black flex items-center gap-2">
+                    <svg class="w-5 h-5 text-[#E60012]" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.121 14.121L19 19m-7-7h7m-7 0v7m-3-10a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
+                    STEP 1: FRAME YOUR LEGO CANVAS
+                </h3>
+                <button id="closeCropModal" class="text-neutral-500 hover:text-black font-black text-2xl leading-none">&times;</button>
+            </div>
+
+            <div class="p-4 bg-neutral-900 flex items-center justify-center max-h-[55vh] overflow-hidden">
+                <img id="cropTargetImage" class="max-w-full max-h-[50vh] hidden" src="" alt="Crop target">
+            </div>
+
+            <div class="px-6 py-3 bg-[var(--panel-2)] border-t border-[var(--line-soft)] flex flex-wrap items-center justify-between gap-3 text-xs text-neutral-600">
+                <div class="flex items-center gap-2">
+                    <span class="font-bold uppercase">Aspect Lock:</span>
+                    <div class="bg-white p-0.5 rounded border border-neutral-300 flex gap-1">
+                        <button data-crop-aspect="free" class="crop-aspect-btn px-2.5 py-1.5 text-neutral-600 hover:text-black text-[10px] font-bold rounded-full" id="cropAspectFree">Free</button>
+                        <button data-crop-aspect="1" class="crop-aspect-btn px-2.5 py-1.5 text-neutral-600 hover:text-black text-[10px] font-bold rounded-full" id="cropAspect11">1:1</button>
+                        <button data-crop-aspect="1.333" class="crop-aspect-btn px-2.5 py-1.5 text-neutral-600 hover:text-black text-[10px] font-bold rounded-full" id="cropAspect43">4:3</button>
+                        <button data-crop-aspect="1.777" class="crop-aspect-btn px-2.5 py-1.5 text-neutral-600 hover:text-black text-[10px] font-bold rounded-full" id="cropAspect169">16:9</button>
+                    </div>
+                </div>
+                <div class="text-[10px] text-neutral-500 font-bold uppercase">Drag bounds to frame focus</div>
+            </div>
+
+            <div class="p-4 bg-white border-t border-[var(--line-soft)] flex justify-between items-center gap-3">
+                <button id="cancelCropBtn" class="px-4 py-2 text-neutral-500 hover:text-black text-xs font-bold uppercase">Cancel</button>
+                <button id="applyCropBtn" class="btn-lego btn-lego-yellow px-5 py-2.5 text-xs rounded"><span class="btn-lego-label">Build Mosaic</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="helpModal" class="fixed inset-0 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4 z-50 opacity-0 pointer-events-none transition-all duration-300">
+        <div class="modal-card max-w-lg w-full overflow-hidden">
+            <div class="p-5 bg-[var(--panel-2)] border-b border-[var(--line-soft)] flex justify-between items-center">
+                <h3 class="text-md font-bold text-black flex items-center gap-2">
+                    <svg class="w-5 h-5 text-[#E60012]" fill="currentColor" viewBox="0 0 20 20"><path d="M11 3a1 1 0 10-2 0v1a1 1 0 102 0V3zM15.657 5.757a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM18 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1zM5.05 6.464a1 1 0 10-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM5 10a1 1 0 01-1 1H3a1 1 0 110-2h1a1 1 0 011 1zM8 16v-1a1 1 0 112 0v1a1 1 0 11-2 0zM12.93 14.343a1 1 0 10-1.414-1.414l-.707.707a1 1 0 101.414 1.414l.707-.707zM14 10a1 1 0 01-1 1h-1a1 1 0 110-2h1a1 1 0 011 1z"></path></svg>
+                    Brickify Studio Guide
+                </h3>
+                <button id="closeHelpModal" class="text-neutral-500 hover:text-black font-black text-2xl leading-none">&times;</button>
+            </div>
+            <div class="p-6 flex flex-col gap-4 text-xs text-neutral-700 leading-relaxed font-semibold">
+                <p>Welcome to <strong>Brickify Studio</strong>! Transform any photo into a detailed, buildable LEGO blueprint:</p>
+                <div class="flex flex-col gap-3">
+                    <div class="flex gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-[#E60012] text-white border border-[rgba(0,0,0,0.12)] font-bold flex items-center justify-center shrink-0">1</span>
+                        <p><strong>Frame crop selections:</strong> Choose precise ratios before processing pixels into bricks.</p>
+                    </div>
+                    <div class="flex gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-[#0055A5] text-white border border-[rgba(0,0,0,0.12)] font-bold flex items-center justify-center shrink-0">2</span>
+                        <p><strong>Adaptive Detailing (Saliency):</strong> Emphasizes people and edges with high resolution studs, merging backgrounds to large plates.</p>
+                    </div>
+                    <div class="flex gap-2.5">
+                        <span class="w-5 h-5 rounded-full bg-[#FDF000] text-black border border-[rgba(0,0,0,0.12)] font-bold flex items-center justify-center shrink-0">3</span>
+                        <p><strong>Draggable comparison:</strong> Drag the compare line horizontally to examine original pictures side-by-side.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 bg-[var(--panel-2)] text-right border-t border-[var(--line-soft)]">
+                <button id="closeHelpModalBtn" class="btn-lego btn-lego-yellow px-5 py-2 text-xs rounded"><span class="btn-lego-label">Start Building</span></button>
+            </div>
+        </div>
+    </div>
+
+    <div id="printArea" class="hidden absolute top-0 left-0 w-full min-h-screen bg-white text-black p-8 flex flex-col gap-6 z-0">
+        <div class="flex justify-between items-center border-b-4 border-black pb-4">
+            <div>
+                <h1 class="text-3xl font-black uppercase">Lego Brickify Studio Blueprint</h1>
+                <p class="text-xs text-neutral-600 font-bold uppercase">Assembly instruction sheet &amp; parts list</p>
+            </div>
+            <div class="text-right">
+                <span class="text-xs font-mono" id="printDate">Date: July 6, 2026</span>
+            </div>
+        </div>
+        <div class="grid grid-cols-2 gap-8 items-center">
+            <div>
+                <h2 class="text-sm font-bold uppercase mb-2">Completed Master Blueprint</h2>
+                <img id="printImage" class="w-full border-4 border-black shadow rounded" src="" alt="Print blueprint">
+            </div>
+            <div class="flex flex-col gap-4">
+                <h2 class="text-sm font-bold uppercase mb-1">Grid Specifications</h2>
+                <div class="grid grid-cols-2 gap-4 text-xs font-mono">
+                    <div class="bg-neutral-100 p-3 rounded border border-black">
+                        <span class="text-neutral-500 block uppercase">Stud Grid Size</span>
+                        <strong class="text-sm" id="printGridSize">40 x 40</strong>
+                    </div>
+                    <div class="bg-neutral-100 p-3 rounded border border-black">
+                        <span class="text-neutral-500 block uppercase">Plate Equivalent</span>
+                        <strong class="text-sm" id="printTotalPieces">1600</strong>
+                    </div>
+                </div>
+                <div>
+                    <h2 class="text-sm font-bold uppercase mb-2">Required Brick Quantities</h2>
+                    <div id="printPartsList" class="flex flex-col gap-1 text-xs"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script type="module" src="./src/js/app.js"></script>
+</body>
+</html>

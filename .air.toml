@@ -1,0 +1,10 @@
+# .air.toml
+root = "."
+tmp_dir = "tmp"
+
+[build]
+cmd = "python3 -m http.server 3333"
+bin = "false"
+include_ext = ["html", "js", "css"]
+exclude_dir = ["tmp", ".git", "node_modules"]
+stop_on_error = true

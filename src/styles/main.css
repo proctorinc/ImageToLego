@@ -1,0 +1,909 @@
+:root {
+    --bg: #f4efe6;
+    --bg-glow: #fff9f0;
+    --panel: rgba(255, 251, 245, 0.92);
+    --panel-2: #f8f2e8;
+    --panel-3: #efe6d8;
+    --line-soft: rgba(87, 74, 48, 0.14);
+    --line-strong: rgba(87, 74, 48, 0.22);
+    --text: #231f17;
+    --muted: #746b5d;
+    --accent: #e33a2c;
+    --accent-soft: #ffe169;
+    --blue: #2e72b8;
+    --green: #2c9c60;
+    --shadow-soft: 0 20px 45px rgba(66, 52, 31, 0.1);
+    --shadow-card: 0 14px 30px rgba(54, 42, 19, 0.08);
+    --shadow-stud:
+        inset 0 1px 0 rgba(255, 255, 255, 0.65),
+        0 10px 24px rgba(84, 68, 32, 0.12);
+    --radius-xl: 14px;
+    --radius-lg: 10px;
+    --radius-md: 8px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    position: relative;
+    font-family: "Nunito Sans", sans-serif;
+    color: var(--text);
+    background:
+        radial-gradient(
+            circle at top left,
+            rgba(255, 225, 105, 0.24),
+            transparent 28%
+        ),
+        radial-gradient(
+            circle at top right,
+            rgba(227, 58, 44, 0.1),
+            transparent 24%
+        ),
+        linear-gradient(180deg, var(--bg-glow), var(--bg));
+}
+
+header,
+main {
+    position: relative;
+    z-index: 1;
+}
+
+main {
+    min-height: 0;
+}
+
+.lego-backdrop {
+    --lego-unit: 28px;
+    position: fixed;
+    inset: 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, var(--lego-unit));
+    grid-auto-rows: var(--lego-unit);
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.95;
+    overflow: hidden;
+    mask-image: linear-gradient(
+        180deg,
+        rgba(0, 0, 0, 0.9),
+        rgba(0, 0, 0, 0.55)
+    );
+}
+
+.lego-backdrop__brick {
+    position: relative;
+    grid-column: var(--col) / span var(--col-span);
+    grid-row: var(--row) / span var(--row-span);
+    margin: 0;
+    border-radius: 0.1rem;
+    background:
+        linear-gradient(180deg, rgba(255, 255, 255, 0.14), transparent 6%),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.1), transparent 6%),
+        linear-gradient(180deg, transparent 95%, rgba(0, 0, 0, 0.12) 100%),
+        linear-gradient(90deg, transparent 95%, rgba(0, 0, 0, 0.1) 100%),
+        var(--brick-fill);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow:
+        inset 1px 1px 0 rgba(255, 255, 255, 0.08),
+        inset -1px -1px 0 rgba(0, 0, 0, 0.04);
+}
+
+.lego-backdrop__brick::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background-image:
+        radial-gradient(
+            circle at calc(var(--lego-unit) * 0.5) calc(var(--lego-unit) * 0.48),
+            rgba(255, 255, 255, var(--glow-alpha)) 0 10%,
+            rgba(255, 255, 255, calc(var(--glow-alpha) * 0.2)) 11% 17%,
+            transparent 18%
+        ),
+        radial-gradient(
+            circle at calc(var(--lego-unit) * 0.5) calc(var(--lego-unit) * 0.56),
+            rgba(0, 0, 0, var(--stud-alpha)) 0 14%,
+            transparent 15%
+        ),
+        radial-gradient(
+            circle at calc(var(--lego-unit) * 0.5) calc(var(--lego-unit) * 0.5),
+            rgba(255, 255, 255, calc(var(--glow-alpha) + 0.05)) 0 5%,
+            rgba(255, 255, 255, calc(var(--glow-alpha) * 0.28)) 6% 14%,
+            rgba(0, 0, 0, calc(var(--stud-alpha) * 0.52)) 15% 24%,
+            transparent 25%
+        );
+    background-size: var(--lego-unit) var(--lego-unit);
+    background-position: top left;
+    background-repeat: repeat;
+    opacity: 0.68;
+}
+
+.lego-backdrop__brick::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+        linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 22%),
+        linear-gradient(315deg, rgba(0, 0, 0, 0.05), transparent 28%);
+}
+
+h1,
+h2,
+h3,
+.lego-font,
+.site-title,
+.section-title {
+    font-family: "Titan One", "Fredoka", sans-serif;
+    letter-spacing: 0.02em;
+}
+
+::selection {
+    background: rgba(227, 58, 44, 0.18);
+}
+
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: rgba(116, 107, 93, 0.08);
+}
+
+::-webkit-scrollbar-thumb {
+    background: rgba(116, 107, 93, 0.35);
+    border-radius: 999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: rgba(116, 107, 93, 0.55);
+}
+
+.studio-header {
+    background: transparent;
+}
+
+.brand-mark {
+    background: linear-gradient(180deg, #f1493b, #d8281c);
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: var(--shadow-stud);
+}
+
+.brand-pill {
+    background: var(--accent-soft);
+    border: 1px solid rgba(87, 74, 48, 0.16);
+    font-family: "Fredoka", sans-serif;
+    font-weight: 700;
+}
+
+.icon-button {
+    background: rgba(255, 255, 255, 0.75);
+    border: 1px solid rgba(87, 74, 48, 0.1);
+}
+
+.hero-card,
+.modal-card {
+    background: var(--panel);
+    border: 1px solid var(--line-soft);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(10px);
+}
+
+.hero-card,
+.modal-card {
+    border-radius: var(--radius-xl);
+}
+
+.hero-card {
+    padding: 2rem;
+}
+
+.section-title {
+    line-height: 1;
+}
+
+.eyebrow {
+    color: var(--accent);
+    font-size: 0.72rem;
+    font-weight: 800;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+}
+
+.stud-highlight {
+    border: 1px solid rgba(87, 74, 48, 0.14);
+    box-shadow: var(--shadow-stud);
+}
+
+.drop-zone {
+    background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.86),
+        rgba(248, 242, 232, 0.95)
+    );
+    border: 2px dashed rgba(116, 107, 93, 0.3);
+    border-radius: calc(var(--radius-xl) - 4px);
+}
+
+.drop-zone:hover {
+    border-color: rgba(227, 58, 44, 0.45);
+    box-shadow: 0 16px 32px rgba(227, 58, 44, 0.08);
+}
+
+.panel-card {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    backdrop-filter: none;
+}
+
+.workspace-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.workspace-preview {
+    min-width: 0;
+}
+
+.preview-empty-state {
+    width: min(100%, 42rem);
+    margin: 0 auto;
+}
+
+.preview-empty-state .drop-zone {
+    width: 100%;
+}
+
+.settings-shell {
+    width: 100%;
+    align-self: stretch;
+    background: rgba(255, 250, 242, 0.72);
+    border: 1px solid rgba(131, 96, 58, 0.14);
+    box-shadow: 0 18px 38px rgba(54, 42, 19, 0.12);
+    backdrop-filter: blur(18px) saturate(1.1);
+    -webkit-backdrop-filter: blur(18px) saturate(1.1);
+}
+
+.tab-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    width: 100%;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 0.35rem 0 0.75rem;
+    background: linear-gradient(
+        180deg,
+        rgba(255, 250, 242, 0.96) 0%,
+        rgba(255, 250, 242, 0.88) 72%,
+        rgba(255, 250, 242, 0) 100%
+    );
+}
+
+.tab-button {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 0.65rem;
+    width: 100%;
+    min-width: 0;
+    min-height: 4.5rem;
+    padding: 0.8rem 0.85rem;
+    border-radius: 999px;
+    border: 1px solid rgba(131, 96, 58, 0.15);
+    background: rgba(255, 255, 255, 0.5);
+    color: var(--muted);
+    font-family: "Fredoka", sans-serif;
+    text-align: left;
+    overflow: visible;
+    transition:
+        transform 0.18s ease,
+        border-color 0.18s ease,
+        background-color 0.18s ease,
+        color 0.18s ease,
+        box-shadow 0.18s ease,
+        opacity 0.18s ease;
+}
+
+.tab-button::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: calc(100% + 0.35rem);
+    width: 0.65rem;
+    height: 2px;
+    border-radius: 999px;
+    background: rgba(131, 96, 58, 0.28);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.tab-button:last-child::after {
+    display: none;
+}
+
+.tab-button:hover:not(.tab-locked) {
+    transform: translateY(-1px);
+    color: var(--text);
+    background: rgba(255, 255, 255, 0.78);
+}
+
+.tab-button.tab-active {
+    background: rgba(255, 255, 255, 0.96);
+    border-color: rgba(230, 0, 18, 0.22);
+    color: var(--text);
+    box-shadow: 0 10px 22px rgba(54, 42, 19, 0.1);
+}
+
+.tab-button.tab-complete:not(.tab-active) {
+    border-color: rgba(0, 85, 165, 0.2);
+    background: rgba(245, 251, 255, 0.92);
+    color: var(--text);
+}
+
+.tab-button.tab-locked {
+    opacity: 0.62;
+    cursor: not-allowed;
+}
+
+.tab-bubble {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2rem;
+    height: 2rem;
+    flex: 0 0 2rem;
+    border-radius: 999px;
+    border: 1px solid rgba(131, 96, 58, 0.18);
+    background: rgba(255, 255, 255, 0.92);
+    color: #7b6141;
+    font-size: 0.82rem;
+    font-weight: 700;
+    box-shadow: inset 0 -2px 0 rgba(54, 42, 19, 0.06);
+}
+
+.tab-copy {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.tab-button-vertical {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.4rem;
+    text-align: center;
+}
+
+.tab-button-vertical .tab-copy {
+    align-items: center;
+}
+
+.tab-eyebrow {
+    font-size: 0.58rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: rgba(84, 68, 47, 0.72);
+}
+
+.tab-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: inherit;
+}
+
+.tab-button.tab-active .tab-bubble {
+    background: #e60012;
+    border-color: #e60012;
+    color: #fff;
+    box-shadow: 0 8px 18px rgba(230, 0, 18, 0.24);
+}
+
+.tab-button.tab-complete .tab-bubble {
+    background: #0055a5;
+    border-color: #0055a5;
+    color: #fff;
+}
+
+.tab-button.tab-locked .tab-bubble {
+    background: rgba(255, 255, 255, 0.72);
+    color: rgba(123, 97, 65, 0.72);
+}
+
+.tab-button.tab-active::after,
+.tab-button.tab-complete::after {
+    background: linear-gradient(90deg, #e60012 0%, #0055a5 100%);
+}
+
+.tab-panel {
+    min-height: 0;
+}
+
+.subpanel {
+    padding: 0;
+    border: 0;
+    background: transparent;
+}
+
+.soft-input,
+.choice-card,
+.soft-button,
+.sample-btn,
+.btn-lego {
+    border: 1px solid var(--line-soft);
+    box-shadow: 0 6px 16px rgba(54, 42, 19, 0.05);
+    border-radius: var(--radius-md);
+}
+
+.toggle-active {
+    background: white;
+    color: var(--text) !important;
+    border: 1px solid var(--line-soft);
+    box-shadow: 0 6px 16px rgba(54, 42, 19, 0.06);
+}
+
+.view-switcher {
+    padding: 0.25rem;
+    border-radius: var(--radius-lg);
+    background: rgba(255, 255, 255, 0.7);
+}
+
+.view-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: var(--radius-md);
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--muted);
+}
+
+.view-toggle:hover {
+    color: var(--text);
+}
+
+.background-mode-btn {
+    min-height: 3rem;
+}
+
+#focusMaskOverlayContainer {
+    border-radius: 0.25rem;
+}
+
+#focusMaskOverlayCanvas {
+    touch-action: none;
+}
+
+.crop-aspect-btn {
+    transition:
+        background-color 0.18s ease,
+        color 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+.crop-aspect-active {
+    background: var(--accent-soft);
+    color: #000000 !important;
+    box-shadow: 0 6px 14px rgba(84, 68, 32, 0.12);
+}
+
+.soft-button:hover,
+.choice-card:hover {
+    border-color: var(--line-strong);
+}
+
+.settings-disclosure {
+    border-top: 1px solid var(--line-soft);
+    padding-top: 0.8rem;
+}
+
+.settings-disclosure summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    font-family: "Fredoka", sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--text);
+}
+
+.settings-disclosure summary::-webkit-details-marker {
+    display: none;
+}
+
+.settings-disclosure summary::after {
+    content: "+";
+    flex: 0 0 auto;
+    width: 1.35rem;
+    height: 1.35rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    border: 1px solid var(--line-soft);
+    color: var(--muted);
+    transition:
+        transform 0.18s ease,
+        color 0.18s ease,
+        background-color 0.18s ease;
+}
+
+.settings-disclosure[open] summary::after {
+    content: "−";
+    color: var(--text);
+    background: rgba(255, 255, 255, 1);
+}
+
+.settings-disclosure-hint {
+    margin-left: auto;
+    font-size: 0.62rem;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+}
+
+.settings-disclosure-body {
+    margin-top: 0.85rem;
+}
+
+.plate-choice-card {
+    min-height: 5.5rem;
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        transform 0.18s ease,
+        box-shadow 0.18s ease;
+}
+
+.peer:checked + .plate-choice-card {
+    background: rgba(253, 240, 0, 0.1);
+    border-color: #e60012;
+    box-shadow: 0 10px 20px rgba(230, 0, 18, 0.08);
+}
+
+.peer:disabled + .plate-choice-card {
+    background: rgba(255, 255, 255, 0.7);
+    border-color: rgba(87, 74, 48, 0.16);
+}
+
+.plate-choice-locked {
+    position: relative;
+}
+
+.plate-choice-locked::after {
+    content: "Required";
+    position: absolute;
+    top: 0.55rem;
+    right: 0.55rem;
+    font-size: 0.48rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.plate-visual {
+    --plate-unit: 0.42rem;
+    position: relative;
+    width: max(calc(var(--plate-cols) * var(--plate-unit)), 0.9rem);
+    height: max(calc(var(--plate-rows) * var(--plate-unit)), 0.9rem);
+    border-radius: 0.45rem;
+    background: linear-gradient(180deg, #fff7a6 0%, #f2cf34 100%);
+    border: 1px solid rgba(102, 84, 21, 0.24);
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.7),
+        0 5px 10px rgba(84, 68, 32, 0.14);
+}
+
+.plate-visual span {
+    position: absolute;
+    inset: 0.12rem;
+    border-radius: 0.35rem;
+    background-image: radial-gradient(
+        circle at center,
+        rgba(255, 252, 214, 0.95) 0 34%,
+        rgba(221, 182, 28, 0.88) 35% 70%,
+        transparent 71%
+    );
+    background-size: var(--plate-unit) var(--plate-unit);
+    background-position: center;
+}
+
+.btn-lego {
+    --lego-color: 255, 255, 255;
+    --lego-label: #231f17;
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 2.5rem;
+    background: rgba(255, 255, 255, 0.86);
+    border: 1px solid var(--line-soft);
+    border-radius: 0.8rem;
+    box-shadow: 0 8px 18px rgba(54, 42, 19, 0.08);
+    color: var(--text);
+    font-family: "Fredoka", sans-serif;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition:
+        transform 0.22s ease,
+        box-shadow 0.22s ease,
+        background-color 0.22s ease,
+        border-color 0.22s ease,
+        color 0.16s ease,
+        border-radius 0.22s ease;
+    cursor: pointer;
+}
+
+.btn-lego::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 16%;
+    background:
+        radial-gradient(
+                70% 95% at 50% 12%,
+                rgb(var(--lego-color)) 98%,
+                transparent 100%
+            )
+            6% 0 / 12% 72% no-repeat,
+        linear-gradient(rgb(var(--lego-color)) 0 0) 6% 58% / 12% 42% no-repeat,
+        radial-gradient(
+                70% 95% at 50% 12%,
+                rgb(var(--lego-color)) 98%,
+                transparent 100%
+            )
+            31% 0 / 12% 72% no-repeat,
+        linear-gradient(rgb(var(--lego-color)) 0 0) 31% 58% / 12% 42% no-repeat,
+        radial-gradient(
+                70% 95% at 50% 12%,
+                rgb(var(--lego-color)) 98%,
+                transparent 100%
+            )
+            57% 0 / 12% 72% no-repeat,
+        linear-gradient(rgb(var(--lego-color)) 0 0) 57% 58% / 12% 42% no-repeat,
+        radial-gradient(
+                70% 95% at 50% 12%,
+                rgb(var(--lego-color)) 98%,
+                transparent 100%
+            )
+            82% 0 / 12% 72% no-repeat,
+        linear-gradient(rgb(var(--lego-color)) 0 0) 82% 58% / 12% 42% no-repeat;
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.btn-lego::after {
+    content: "";
+    position: absolute;
+    inset: 16% 0 0;
+    background: rgb(var(--lego-color));
+    opacity: 0;
+    transition: opacity 0.22s ease;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.btn-lego-label {
+    position: relative;
+    z-index: 3;
+    display: inline-block;
+    transition:
+        transform 0.22s ease,
+        color 0.18s ease,
+        letter-spacing 0.18s ease;
+}
+
+.btn-lego:hover {
+    border-color: transparent;
+    border-radius: 0;
+    background: transparent;
+    color: var(--lego-label);
+    transform: translateY(-2px);
+    box-shadow: 0 14px 22px rgba(54, 42, 19, 0.16);
+}
+
+.btn-lego:hover::before {
+    opacity: 1;
+}
+
+.btn-lego:hover::after {
+    opacity: 1;
+}
+
+.btn-lego:hover .btn-lego-label {
+    color: var(--lego-label);
+    letter-spacing: 0.04em;
+    transform: translateY(0);
+}
+
+.btn-lego:active {
+    transform: translateY(0);
+    box-shadow: 0 6px 14px rgba(54, 42, 19, 0.1);
+}
+
+.btn-lego-red {
+    --lego-color: 227, 58, 44;
+    --lego-label: #ffffff;
+}
+
+.btn-lego-blue {
+    --lego-color: 46, 114, 184;
+    --lego-label: #ffffff;
+}
+
+.btn-lego-yellow {
+    --lego-color: 255, 225, 105;
+    --lego-label: #231f17;
+}
+
+.btn-lego-green {
+    --lego-color: 44, 156, 96;
+    --lego-label: #ffffff;
+}
+
+.btn-lego:focus-visible {
+    outline: 2px solid rgba(var(--lego-color), 0.45);
+    outline-offset: 3px;
+}
+
+.cropper-view-box {
+    outline: 3px solid var(--accent);
+    outline-color: var(--accent);
+}
+
+.cropper-line,
+.cropper-point {
+    background-color: var(--accent);
+}
+
+#splitDivider {
+    background: var(--accent) !important;
+    box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.6),
+        0 0 18px rgba(227, 58, 44, 0.18) !important;
+}
+
+#splitDivider > div {
+    border: 1px solid rgba(87, 74, 48, 0.14) !important;
+    box-shadow: 0 8px 18px rgba(54, 42, 19, 0.12) !important;
+}
+
+#printArea {
+    background: white;
+}
+
+@media (min-width: 1100px) {
+    html,
+    body {
+        height: 100vh;
+        overflow: hidden;
+    }
+
+    body {
+        min-height: 100vh;
+    }
+
+    main {
+        height: calc(100vh - 5.75rem);
+        overflow: hidden;
+    }
+
+    .workspace-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 26rem;
+        align-items: stretch;
+        gap: 2rem;
+        height: 100%;
+        overflow: hidden;
+    }
+
+    .workspace-preview {
+        display: grid;
+        grid-template-rows: minmax(0, 1fr) auto;
+        align-items: stretch;
+        height: 100%;
+        min-height: 0;
+    }
+
+    .workspace-preview > * {
+        min-height: 0;
+    }
+
+    .settings-shell {
+        max-width: 26rem;
+        margin-left: auto;
+        height: 100%;
+        overflow-y: auto;
+        padding-right: 0.35rem;
+        min-height: 0;
+    }
+
+    .workspace-preview .min-h-\[320px\] {
+        min-height: 0;
+        height: 100%;
+    }
+
+    .workspace-preview #canvasViewport {
+        width: 100%;
+        height: 100%;
+    }
+
+    .workspace-preview #outputCanvas {
+        max-width: 100%;
+        max-height: 100%;
+    }
+}
+
+@media (max-width: 768px) {
+    .lego-backdrop {
+        opacity: 0.82;
+    }
+
+    .lego-backdrop__brick {
+        border-radius: 0.08rem;
+    }
+
+    .hero-card {
+        padding: 1.4rem;
+    }
+
+    .site-title {
+        font-size: 1.05rem;
+    }
+
+    .section-title {
+        font-size: 1.65rem;
+    }
+
+    .metric-pills {
+        gap: 0.5rem;
+    }
+
+    .tab-strip {
+        grid-template-columns: 1fr;
+        gap: 0.5rem;
+        padding-bottom: 0.35rem;
+    }
+
+    .tab-button {
+        width: 100%;
+    }
+
+    .tab-button::after {
+        display: none;
+    }
+
+    .tab-button-vertical {
+        flex-direction: row;
+        justify-content: flex-start;
+        text-align: left;
+    }
+
+    .tab-button-vertical .tab-copy {
+        align-items: flex-start;
+    }
+}
